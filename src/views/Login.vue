@@ -1,6 +1,6 @@
 <template>
   <div class="login">
-    <van-nav-bar title="登录" />
+    <van-nav-bar title="登录" left-arrow @click-left="$router.push('/')" />
     <van-form @submit="login">
       <van-field
         v-model="form.email"
@@ -17,10 +17,14 @@
         placeholder="请输入密码"
         :rules="[{ required: true, message: '请填写密码' }]"
       />
-      <div style="margin: 16px;">
+      <div class="login-button-container">
         <van-button round block type="primary" native-type="submit">
           登录
         </van-button>
+      </div>
+      <div class="register-link-container">
+        <van-text>还没有账号？</van-text>
+        <van-button type="link" @click="$router.push('/register')">立即注册</van-button>
       </div>
     </van-form>
   </div>
@@ -39,7 +43,7 @@ const form = ref({
 
 const login = async () => {
   try {
-    const response = await fetch('http://localhost:5000/api/auth/login', {
+    const response = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form.value),
@@ -48,7 +52,7 @@ const login = async () => {
     if (response.ok) {
       localStorage.setItem('token', data.token)
       showToast('登录成功')
-      router.push('/tasks')
+      router.push('/')
     } else {
       showToast(data.error)
     }
@@ -61,5 +65,14 @@ const login = async () => {
 <style scoped>
 .login {
   padding: 20px;
+}
+
+.login-button-container {
+  margin: 16px;
+}
+
+.register-link-container {
+  text-align: center;
+  margin-top: 20px;
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard">
-    <van-nav-bar title="数据看板" />
-    <v-chart :option="chartOption" style="width: 100%; height: 400px;" />
+    <van-nav-bar title="数据看板" left-arrow @click-left="$router.push('/')" />
+    <v-chart :option="chartOption" class="chart-container" />
   </div>
 </template>
 
@@ -52,5 +52,10 @@ const chartOption = ref({
 <style scoped>
 .dashboard {
   padding: 20px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 400px;
 }
 </style>

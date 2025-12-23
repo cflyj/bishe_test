@@ -1,6 +1,6 @@
 <template>
   <div class="register">
-    <van-nav-bar title="注册" />
+    <van-nav-bar title="注册" left-arrow @click-left="$router.push('/login')" />
     <van-form @submit="register">
       <van-field
         v-model="form.name"
@@ -39,10 +39,14 @@
         label="班级"
         placeholder="请输入班级"
       />
-      <div style="margin: 16px;">
+      <div class="register-button-container">
         <van-button round block type="primary" native-type="submit">
           注册
         </van-button>
+      </div>
+      <div class="login-link-container">
+        <van-text>已有账号？</van-text>
+        <van-button type="link" @click="$router.push('/login')">立即登录</van-button>
       </div>
     </van-form>
   </div>
@@ -64,7 +68,7 @@ const form = ref({
 
 const register = async () => {
   try {
-    const response = await fetch('http://localhost:5000/api/auth/register', {
+    const response = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form.value),
@@ -85,5 +89,14 @@ const register = async () => {
 <style scoped>
 .register {
   padding: 20px;
+}
+
+.register-button-container {
+  margin: 16px;
+}
+
+.login-link-container {
+  text-align: center;
+  margin-top: 20px;
 }
 </style>

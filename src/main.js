@@ -14,11 +14,22 @@ const routes = [
   { path: '/tasks', component: () => import('./views/Tasks.vue') },
   { path: '/attendance', component: () => import('./views/Attendance.vue') },
   { path: '/dashboard', component: () => import('./views/Dashboard.vue') },
+  { path: '/mine', component: () => import('./views/Mine.vue') },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+// 路由守卫
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('token')
+  if (to.path !== '/login' && to.path !== '/register' && !token) {
+    next('/login')
+  } else {
+    next()
+  }
 })
 
 const app = createApp(App)

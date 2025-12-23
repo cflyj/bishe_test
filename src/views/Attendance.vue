@@ -1,14 +1,16 @@
 <template>
   <div class="attendance">
-    <van-nav-bar title="签到" />
+    <van-nav-bar title="签到" left-arrow @click-left="$router.push('/')" />
     <van-grid :column-num="3">
       <van-grid-item icon="location-o" text="地理位置" @click="checkInLocation" />
       <van-grid-item icon="scan" text="二维码" @click="checkInQR" />
       <van-grid-item icon="photo-o" text="人脸识别" @click="checkInFace" />
     </van-grid>
-    <van-list>
-      <van-cell v-for="record in records" :key="record._id" :title="record.taskId.title" :label="`时间: ${new Date(record.checkInTime).toLocaleString()} | 方式: ${record.method}`" />
-    </van-list>
+    <van-divider>签到记录</van-divider>
+    <van-cell-group>
+      <van-cell v-for="record in records.slice(0, 5)" :key="record._id" :title="record.taskId?.title || '未知任务'" :label="`${formatDate(record.checkInTime)} | ${getMethodText(record.method)}`" />
+    </van-cell-group>
+    <van-empty v-if="records.length === 0" description="暂无签到记录" />
     <van-popup v-model="qrVisible" position="bottom">
       <div class="qr-scanner">
         <video ref="videoRef" autoplay playsinline></video>
@@ -30,7 +32,7 @@ let qrScanner = null
 
 const fetchRecords = async () => {
   const token = localStorage.getItem('token')
-  const response = await fetch('http://localhost:5000/api/attendance', {
+  const response = await fetch('/api/attendance', {
     headers: { Authorization: `Bearer ${token}` },
   })
   records.value = await response.json()
@@ -69,7 +71,7 @@ const stopScan = () => {
 
 const submitCheckIn = async (data) => {
   const token = localStorage.getItem('token')
-  const response = await fetch('http://localhost:5000/api/attendance', {
+  const response = await fetch('/api/attendance', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
