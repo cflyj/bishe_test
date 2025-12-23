@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard">
-    <h2>数据看板</h2>
+    <van-nav-bar title="数据看板" />
     <v-chart :option="chartOption" style="width: 100%; height: 400px;" />
   </div>
 </template>

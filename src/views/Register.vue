@@ -1,35 +1,57 @@
 <template>
   <div class="register">
-    <el-form :model="form" label-width="80px">
-      <el-form-item label="姓名">
-        <el-input v-model="form.name" />
-      </el-form-item>
-      <el-form-item label="邮箱">
-        <el-input v-model="form.email" />
-      </el-form-item>
-      <el-form-item label="密码">
-        <el-input v-model="form.password" type="password" />
-      </el-form-item>
-      <el-form-item label="角色">
-        <el-select v-model="form.role">
-          <el-option label="学生" value="student" />
-          <el-option label="教师" value="teacher" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="班级" v-if="form.role === 'student'">
-        <el-input v-model="form.class" />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="register">注册</el-button>
-      </el-form-item>
-    </el-form>
+    <van-nav-bar title="注册" />
+    <van-form @submit="register">
+      <van-field
+        v-model="form.name"
+        name="name"
+        label="姓名"
+        placeholder="请输入姓名"
+        :rules="[{ required: true, message: '请填写姓名' }]"
+      />
+      <van-field
+        v-model="form.email"
+        name="email"
+        label="邮箱"
+        placeholder="请输入邮箱"
+        :rules="[{ required: true, message: '请填写邮箱' }]"
+      />
+      <van-field
+        v-model="form.password"
+        type="password"
+        name="password"
+        label="密码"
+        placeholder="请输入密码"
+        :rules="[{ required: true, message: '请填写密码' }]"
+      />
+      <van-field name="role" label="角色">
+        <template #input>
+          <van-radio-group v-model="form.role" direction="horizontal">
+            <van-radio name="student">学生</van-radio>
+            <van-radio name="teacher">教师</van-radio>
+          </van-radio-group>
+        </template>
+      </van-field>
+      <van-field
+        v-if="form.role === 'student'"
+        v-model="form.class"
+        name="class"
+        label="班级"
+        placeholder="请输入班级"
+      />
+      <div style="margin: 16px;">
+        <van-button round block type="primary" native-type="submit">
+          注册
+        </van-button>
+      </div>
+    </van-form>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { showToast } from 'vant'
 
 const router = useRouter()
 const form = ref({
@@ -49,20 +71,19 @@ const register = async () => {
     })
     const data = await response.json()
     if (response.ok) {
-      ElMessage.success('注册成功')
+      showToast('注册成功')
       router.push('/login')
     } else {
-      ElMessage.error(data.error)
+      showToast(data.error)
     }
   } catch (error) {
-    ElMessage.error('注册失败')
+    showToast('注册失败')
   }
 }
 </script>
 
 <style scoped>
 .register {
-  max-width: 400px;
-  margin: 50px auto;
+  padding: 20px;
 }
 </style>

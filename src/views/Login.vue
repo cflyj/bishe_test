@@ -1,23 +1,35 @@
 <template>
   <div class="login">
-    <el-form :model="form" label-width="80px">
-      <el-form-item label="邮箱">
-        <el-input v-model="form.email" />
-      </el-form-item>
-      <el-form-item label="密码">
-        <el-input v-model="form.password" type="password" />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="login">登录</el-button>
-      </el-form-item>
-    </el-form>
+    <van-nav-bar title="登录" />
+    <van-form @submit="login">
+      <van-field
+        v-model="form.email"
+        name="email"
+        label="邮箱"
+        placeholder="请输入邮箱"
+        :rules="[{ required: true, message: '请填写邮箱' }]"
+      />
+      <van-field
+        v-model="form.password"
+        type="password"
+        name="password"
+        label="密码"
+        placeholder="请输入密码"
+        :rules="[{ required: true, message: '请填写密码' }]"
+      />
+      <div style="margin: 16px;">
+        <van-button round block type="primary" native-type="submit">
+          登录
+        </van-button>
+      </div>
+    </van-form>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { showToast } from 'vant'
 
 const router = useRouter()
 const form = ref({
@@ -35,19 +47,19 @@ const login = async () => {
     const data = await response.json()
     if (response.ok) {
       localStorage.setItem('token', data.token)
+      showToast('登录成功')
       router.push('/tasks')
     } else {
-      ElMessage.error(data.error)
+      showToast(data.error)
     }
   } catch (error) {
-    ElMessage.error('登录失败')
+    showToast('登录失败')
   }
 }
 </script>
 
 <style scoped>
 .login {
-  max-width: 400px;
-  margin: 50px auto;
+  padding: 20px;
 }
 </style>

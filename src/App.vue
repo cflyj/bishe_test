@@ -3,37 +3,29 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const activeIndex = ref('1')
+const active = ref(0)
 
-const handleSelect = (key) => {
-  if (key === '1') router.push('/')
-  else if (key === '2') router.push('/tasks')
-  else if (key === '3') router.push('/attendance')
-  else if (key === '4') router.push('/dashboard')
+const onChange = (index) => {
+  if (index === 0) router.push('/')
+  else if (index === 1) router.push('/tasks')
+  else if (index === 2) router.push('/attendance')
+  else if (index === 3) router.push('/dashboard')
 }
 </script>
 
 <template>
-  <el-container style="height: 100vh">
-    <el-header>
-      <el-menu :default-active="activeIndex" class="el-menu-demo" mode="horizontal" @select="handleSelect">
-        <el-menu-item index="1">首页</el-menu-item>
-        <el-menu-item index="2">任务管理</el-menu-item>
-        <el-menu-item index="3">签到</el-menu-item>
-        <el-menu-item index="4">数据看板</el-menu-item>
-      </el-menu>
-    </el-header>
-    <el-main>
-      <router-view />
-    </el-main>
-  </el-container>
+  <van-tabbar v-model="active" @change="onChange">
+    <van-tabbar-item icon="home-o">首页</van-tabbar-item>
+    <van-tabbar-item icon="orders-o">任务</van-tabbar-item>
+    <van-tabbar-item icon="sign">签到</van-tabbar-item>
+    <van-tabbar-item icon="chart-trending-o">看板</van-tabbar-item>
+  </van-tabbar>
+  <router-view />
 </template>
 
 <style scoped>
-.el-header {
-  background-color: #409eff;
-}
-.el-menu-demo {
-  background-color: transparent;
+/* 移动端优化 */
+body {
+  font-size: 14px;
 }
 </style>

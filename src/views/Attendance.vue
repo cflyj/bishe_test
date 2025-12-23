@@ -1,22 +1,32 @@
 <template>
   <div class="attendance">
-    <h2>签到</h2>
-    <el-button type="primary" @click="checkInLocation">地理位置签到</el-button>
-    <el-button type="primary" @click="checkInQR">二维码签到</el-button>
-    <el-button type="primary" @click="checkInFace">人脸识别签到</el-button>
-    <el-table :data="records" style="width: 100%; margin-top: 20px;">
-      <el-table-column prop="taskId.title" label="任务" />
-      <el-table-column prop="checkInTime" label="签到时间" />
-      <el-table-column prop="method" label="方式" />
-    </el-table>
+    <van-nav-bar title="签到" />
+    <van-grid :column-num="3">
+      <van-grid-item icon="location-o" text="地理位置" @click="checkInLocation" />
+      <van-grid-item icon="scan" text="二维码" @click="checkInQR" />
+      <van-grid-item icon="photo-o" text="人脸识别" @click="checkInFace" />
+    </van-grid>
+    <van-list>
+      <van-cell v-for="record in records" :key="record._id" :title="record.taskId.title" :label="`时间: ${new Date(record.checkInTime).toLocaleString()} | 方式: ${record.method}`" />
+    </van-list>
+    <van-popup v-model="qrVisible" position="bottom">
+      <div class="qr-scanner">
+        <video ref="videoRef" autoplay playsinline></video>
+        <van-button @click="stopScan">停止扫描</van-button>
+      </div>
+    </van-popup>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { showToast } from 'vant'
+import QrScanner from 'qr-scanner'
 
 const records = ref([])
+const qrVisible = ref(false)
+const videoRef = ref(null)
+let qrScanner = null
 
 const fetchRecords = async () => {
   const token = localStorage.getItem('token')
@@ -28,7 +38,7 @@ const fetchRecords = async () => {
 
 const checkInLocation = async () => {
   if (!navigator.geolocation) {
-    ElMessage.error('浏览器不支持地理位置')
+    showToast('浏览器不支持地理位置')
     return
   }
   navigator.geolocation.getCurrentPosition(async (position) => {
@@ -38,13 +48,23 @@ const checkInLocation = async () => {
 }
 
 const checkInQR = () => {
-  // TODO: Implement QR code scanning
-  ElMessage.info('二维码签到功能待实现')
+  qrVisible.value = true
+  qrScanner = new QrScanner(videoRef.value, result => {
+    qrVisible.value = false
+    submitCheckIn({ method: 'qr', qrData: result.data })
+  }, error => {
+    console.log(error)
+  })
+  qrScanner.start()
 }
 
 const checkInFace = () => {
-  // TODO: Implement face recognition
-  ElMessage.info('人脸识别签到功能待实现')
+  showToast('人脸识别功能待实现')
+}
+
+const stopScan = () => {
+  qrScanner?.stop()
+  qrVisible.value = false
 }
 
 const submitCheckIn = async (data) => {
@@ -55,13 +75,13 @@ const submitCheckIn = async (data) => {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ taskId: 'some-task-id', ...data }), // TODO: Select task
+    body: JSON.stringify({ taskId: 'some-task-id', ...data }),
   })
   if (response.ok) {
-    ElMessage.success('签到成功')
+    showToast('签到成功')
     fetchRecords()
   } else {
-    ElMessage.error('签到失败')
+    showToast('签到失败')
   }
 }
 
@@ -71,5 +91,12 @@ onMounted(fetchRecords)
 <style scoped>
 .attendance {
   padding: 20px;
+}
+.qr-scanner {
+  padding: 20px;
+}
+.qr-scanner video {
+  width: 100%;
+  height: 300px;
 }
 </style>

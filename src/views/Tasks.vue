@@ -1,65 +1,47 @@
 <template>
   <div class="tasks">
-    <h2>考勤任务管理</h2>
-    <el-button type="primary" @click="showCreateDialog = true">创建任务</el-button>
-    <el-table :data="tasks" style="width: 100%">
-      <el-table-column prop="title" label="标题" />
-      <el-table-column prop="type" label="类型" />
-      <el-table-column prop="startTime" label="开始时间" />
-      <el-table-column prop="endTime" label="结束时间" />
-      <el-table-column label="操作">
-        <template #default="scope">
-          <el-button size="mini" @click="generateQR(scope.row)">生成二维码</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <el-dialog v-model="showCreateDialog" title="创建任务">
-      <el-form :model="taskForm" label-width="80px">
-        <el-form-item label="标题">
-          <el-input v-model="taskForm.title" />
-        </el-form-item>
-        <el-form-item label="描述">
-          <el-input v-model="taskForm.description" />
-        </el-form-item>
-        <el-form-item label="类型">
-          <el-select v-model="taskForm.type">
-            <el-option label="晨检" value="morning" />
-            <el-option label="晚检" value="evening" />
-            <el-option label="课堂" value="class" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="班级">
-          <el-input v-model="taskForm.class" />
-        </el-form-item>
-        <el-form-item label="开始时间">
-          <el-date-picker v-model="taskForm.startTime" type="datetime" />
-        </el-form-item>
-        <el-form-item label="结束时间">
-          <el-date-picker v-model="taskForm.endTime" type="datetime" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="showCreateDialog = false">取消</el-button>
-        <el-button type="primary" @click="createTask">创建</el-button>
-      </template>
-    </el-dialog>
+    <van-nav-bar title="任务管理" />
+    <van-button type="primary" block @click="showCreateForm = true">创建任务</van-button>
+    <van-list>
+      <van-cell v-for="task in tasks" :key="task._id" :title="task.title" :label="`类型: ${task.type} | 开始: ${new Date(task.startTime).toLocaleString()}`" is-link @click="generateQR(task)" />
+    </van-list>
+    <van-popup v-model="showCreateForm" position="bottom">
+      <van-form @submit="createTask">
+        <van-field v-model="taskForm.title" name="title" label="标题" placeholder="任务标题" :rules="[{ required: true }]" />
+        <van-field v-model="taskForm.description" name="description" label="描述" placeholder="任务描述" type="textarea" />
+        <van-field name="type" label="类型">
+          <template #input>
+            <van-radio-group v-model="taskForm.type" direction="horizontal">
+              <van-radio name="morning">晨检</van-radio>
+              <van-radio name="evening">晚检</van-radio>
+              <van-radio name="class">课堂</van-radio>
+            </van-radio-group>
+          </template>
+        </van-field>
+        <van-field v-model="taskForm.class" name="class" label="班级" placeholder="指定班级" />
+        <van-field v-model="taskForm.startTime" name="startTime" label="开始时间" type="datetime-local" :rules="[{ required: true }]" />
+        <van-field v-model="taskForm.endTime" name="endTime" label="结束时间" type="datetime-local" :rules="[{ required: true }]" />
+        <div style="margin: 16px;">
+          <van-button round block type="primary" native-type="submit">创建</van-button>
+        </div>
+      </van-form>
+    </van-popup>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { showToast } from 'vant'
 
 const tasks = ref([])
-const showCreateDialog = ref(false)
+const showCreateForm = ref(false)
 const taskForm = ref({
   title: '',
   description: '',
   type: 'class',
   class: '',
-  startTime: null,
-  endTime: null,
+  startTime: '',
+  endTime: '',
 })
 
 const fetchTasks = async () => {
@@ -81,17 +63,17 @@ const createTask = async () => {
     body: JSON.stringify(taskForm.value),
   })
   if (response.ok) {
-    ElMessage.success('任务创建成功')
-    showCreateDialog.value = false
+    showToast('任务创建成功')
+    showCreateForm.value = false
     fetchTasks()
   } else {
-    ElMessage.error('创建失败')
+    showToast('创建失败')
   }
 }
 
 const generateQR = (task) => {
   // TODO: Generate QR code
-  ElMessage.info('二维码生成功能待实现')
+  showToast('二维码生成功能待实现')
 }
 
 onMounted(fetchTasks)
